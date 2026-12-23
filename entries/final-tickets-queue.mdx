@@ -1,0 +1,111 @@
+---
+title: "How My AI Agent Survived a 3-Hour Ticket Queue (And Knew When to Hand Me the Wheel)"
+publishedAt: "2026-12-18"
+description: "My AI assistant held a virtual queue for more than three hours so I could buy tickets for the final in about three minutes. What that taught me about delegating to agents safely: guardrails, dry runs, and clean human-agent handoffs."
+author: "Luis Locon"
+topic: "AI"
+---
+
+On Monday night, December 14, I asked **G**, my AI assistant, a simple question: can you buy tickets for this weekend's match?
+
+It was the second leg of the football final in Guatemala, on Sunday, December 20. Tickets would go on sale the next morning on the official ticket site. Anyone who has tried to buy tickets for a big final knows how that goes: a virtual queue, constant tab-watching, and a short window to pay before the cart expires.
+
+I wanted to see if an agent could take the boring, fragile part of that off my hands without taking the important part away from me. Here's how it went, and what it taught me about working with AI assistants.
+
+## The attention tax of waiting
+
+The actual decisions in buying tickets take a couple of minutes: pick the section, pick the quantity, log in, pay. Everything else is waiting.
+
+A virtual queue is built to keep you chained to a browser tab. You can't really walk away, because if the page reloads or the session drops, you might lose your place. So you end up checking a counter every few minutes, half working and half watching a number tick down. It drains your attention for hours, and the stressful part still hits at the very end, when a checkout timer starts.
+
+That was the part I wanted to hand off. Not the decision, not the money. Just the waiting.
+
+## Setting the rules before the sale
+
+Before anything went on sale, we agreed on a few clear rules:
+
+- Buy the maximum number of tickets the site allows per purchase.
+- Go for my preferred section first, and a backup section if that one sold out.
+- Never pay without my approval.
+
+I also warned **G** that the site would probably open a virtual queue, and asked if it could get through it. The plan was to schedule a task for the next morning: join the queue, wait without reloading the page, add the maximum number of tickets in my preferred section to the cart, and stop before payment.
+
+Those rules turn a vague request like "buy me tickets" into something an agent can carry out without guessing. The quantity is fixed. The priority and the fallback are fixed. Most importantly, there's a hard stop right before the one step that moves money. If something unexpected happened in the queue, the worst case was an empty cart, not an unapproved charge.
+
+To get ready, **G** needed access to my account, so I stored the credentials in a secure vault rather than pasting them into chat. Small detail, good habit: a chat history is never a place for passwords.
+
+## The dry run that saved the morning
+
+Because queues for a final get long fast, I asked **G** to test the site that same night before the sale opened. It went in, got past the queue in under a minute, and confirmed the final wasn't on sale yet: the site showed no events listed.
+
+Logging in was where things broke. When **G** filled in the username, the page regenerated the password field and then redirected it to "Forgot password". It tried again, one field at a time, and failed again. The site had an anti-bot check, and it was flagging the automated login as suspicious. From my own side, I could log in without any issue.
+
+At first, this looked like a setback. It turned out to be the best thing that could have happened.
+
+A dry run is a test you run when nothing is at stake. On Monday night, tickets weren't even on sale, so a failed login cost us nothing but a few minutes. Hitting that same wall on Tuesday morning, with a 10-minute cart timer ticking down, could have cost us the tickets. Because we caught it early, we locked in a cleaner plan for the real run: **G** would handle the queue and fill the cart, then hand me its live screen for the final step.
+
+That's the real lesson of a dry run. Anti-bot login checks break naive full automation, and trying to push through them is the wrong goal anyway. Designing a clean human-agent handoff matters far more than chasing 100% autonomy. You don't want to discover where that boundary sits while a checkout timer is running; you want to find it the night before, when the stakes are zero.
+
+## Tuesday morning, under the hood
+
+Here's how the whole flow split between **G** and me from Monday night's test to Tuesday's checkout:
+
+![Two-lane timeline of the ticket purchase. The agent lane: on Monday night a dry run finds the anti-bot login; on Tuesday at 7:17 AM it joins the queue and holds it without reloading; at 8:05 AM it is moved to a new waiting room and keeps its spot; at 10:02 AM the lottery puts it at number 563 and the cart is filled by 10:30; afterwards it confirms the order and checks my inbox. My lane: on Monday night I set the rules and the vault login, go about my morning, and at 10:30 AM get the alert, log in and pay.](/images/final-tickets-flow.png)
+
+**A routine that wakes up on its own.** The scheduled task we set up the night before ran without me opening anything. At 7:17 AM the virtual queue was open, with an estimated wait of about 40 minutes, and **G** joined it. A routine works well for anything that has to start at a specific time without relying on your memory.
+
+**A browser that lives in the cloud.** **G** waited in the browser on its own computer in the cloud, so my laptop and my phone stayed free the entire time. Updates trickled in as the line crawled: 1,905 people ahead at 7:21 AM, 1,690 at 7:28 AM, then 1,561, and still 1,369 by 7:48 AM, when the page's estimate slipped to "more than an hour".
+
+Meanwhile, I went on with my morning.
+
+**The waiting room switch, and parallel work.** At 8:05 AM, the site changed the rules. It moved **G** to a different waiting room that wouldn't open until 10:00 AM. At that time, the site would draw a random spot for everyone already waiting, meaning arriving early no longer gave an advantage. Even though the page shifted, **G** stayed put without reloading or losing its spot. While sitting in that waiting room, it still sent me my morning briefing. The assistant wasn't blocked by the queue; it kept handling other work in parallel.
+
+**The draw and the handoff.** At 10:02 AM the waiting room opened, and we landed at 563 people ahead, about 25 minutes away. I opened the live view of **G**'s browser to watch the line move, careful not to reload or close the tab and lose our spot.
+
+By 10:13 AM it was down to 326. Then 30. **G** told me to keep the screen open: once inside, we only had 10 minutes before the cart would expire.
+
+At 10:30 AM, **G** was in. It placed 5 tickets for my preferred section in the cart, the maximum the site allows per purchase, and handed me control of the same live browser session with the cart set to expire around 10:41 AM. With the clock ticking, I stepped straight in, logged in, and paid. Three minutes later, at 10:33 AM, the confirmation email arrived. **G** checked my inbox afterwards to confirm the order went through. Five tickets secured.
+
+## Not a scalper bot
+
+There's an obvious question here: is an agent waiting for tickets just automation taking spots from real people?
+
+The details matter. **G** waited in one queue, for one person, just like everyone else. It didn't try to jump the line, and it didn't try to bypass the login. When the site's anti-bot check blocked automated entry, the answer wasn't to fight it.
+
+I'm glad those defenses worked. They exist for a reason. An assistant that respects them is using the site the way a person would, just without forcing that person to stare at a browser tab for three hours.
+
+That's why I don't see human-in-the-loop as a limitation. It's the right design. The agent is built for patience, repetition, and holding state; the human is built for judgment and accountability.
+
+## A framework you can reuse
+
+Once you see that division of labor, you can apply the same split to plenty of everyday tasks: bookings, renewals, tracking a delivery, or filling out a long form.
+
+**Give the agent:**
+
+- **Monitoring:** watching for something to open, change, or come back in stock.
+- **Waiting:** queues, holds, or anything where the job is simply to stay put.
+- **Holding state:** keeping a session, a cart, or a draft alive without losing progress.
+- **Preparing:** filling in the choices ahead of time so the final step is quick.
+- **Verifying:** checking afterwards that what was supposed to happen actually happened.
+
+**Keep for yourself:**
+
+- **Identity:** logging in, codes sent to your phone, or anything that proves it's you.
+- **Payment:** anything that moves money.
+- **Irreversible approvals:** submitting, accepting terms, or confirming something you can't undo.
+
+Pair that split with three habits:
+
+1. **Set the rules before the task starts.** Define quantity, priorities, fallbacks, and a clear stop point.
+2. **Keep secrets out of the chat.** Use a secure vault.
+3. **Do a dry run when the stakes are zero.** Especially when there's a timer or a deadline waiting on the other side.
+
+## What I learned
+
+More than three hours of waiting happened quietly in the background, through a slow queue and a surprise waiting room switch. My entire part at the end took about three minutes: log in, pay, done.
+
+What stood out wasn't that an AI bought tickets on its own. It didn't, and I wouldn't want it to. The real value was an assistant that held the fragile, tedious work without dropping the session, surfaced the login wall the night before when nothing was at stake, and handed me the wheel right at the boundary where identity and money belong to a human.
+
+We weren't trying to undermine or break the system. I simply delegated the wait without brute force or shortcuts, following the site's normal flow from start to finish. In the end, we got what we set out for, and I got to go to the final with my family.
+
+Thanks for reading!
